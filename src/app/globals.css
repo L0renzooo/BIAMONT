@@ -1,26 +1,409 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   Biamont design tokens
+   Light, mineral palette with graphite darks and a metallic silver
+   material. No saturated accent: contrast, type and the silver mark
+   carry the identity.
+------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f6f6f4;
+  --white: #ffffff;
+  --ink: #131314;
+  --graphite: #66666a;
+  --mist: #a6a7aa;
+  --line: #e1e1de;
+  --line-strong: #cfcfcb;
+  --night: #111113;
+  --night-raised: #1a1a1d;
+  --night-line: #2a2a2e;
+  --on-night: #ededeb;
+  --on-night-muted: #8f8f95;
+  --silver: #c4c6ca;
+  --steel: #8b8f95;
+
+  /* Layout */
+  --gutter: 20px;
+  --content-max: 1360px;
+  --inner-max: 1180px;
+  --measure: 46rem;
+  --header-h: 72px;
+  --section-y: clamp(5.5rem, 3.75rem + 6.5vw, 9.5rem);
+
+  /* Motion */
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-swift: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (min-width: 768px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --gutter: 32px;
+    --header-h: 80px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (min-width: 1024px) {
+  :root {
+    --gutter: clamp(48px, 4.4vw, 64px);
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-white: var(--white);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-mist: var(--mist);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-night: var(--night);
+  --color-night-raised: var(--night-raised);
+  --color-night-line: var(--night-line);
+  --color-on-night: var(--on-night);
+  --color-on-night-muted: var(--on-night-muted);
+  --color-silver: var(--silver);
+  --color-steel: var(--steel);
+
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-brand: var(--ease-brand);
+  --ease-swift: var(--ease-swift);
+}
+
+/* ------------------------------------------------------------------
+   Base
+------------------------------------------------------------------- */
+/* Base rules live in the base layer so utilities can always override them. */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: var(--header-h);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    font-feature-settings: "ss01" on, "cv11" on;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Layout primitives
+------------------------------------------------------------------- */
+@utility wrap {
+  width: 100%;
+  max-width: calc(var(--content-max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility wrap-inner {
+  width: 100%;
+  max-width: calc(var(--inner-max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(16px, 2vw, 32px);
+}
+
+@utility section-y {
+  padding-block: var(--section-y);
+}
+
+@utility measure {
+  max-width: var(--measure);
+}
+
+/* ------------------------------------------------------------------
+   Typography scale
+   One family (Instrument Sans) used across widths: a slightly
+   condensed cut for display, the normal width for reading.
+------------------------------------------------------------------- */
+@utility type-display {
+  font-size: clamp(3.1rem, 1.35rem + 5.9vw, 7.75rem);
+  line-height: 0.93;
+  letter-spacing: -0.042em;
+  font-weight: 500;
+  font-stretch: 88%;
+  text-wrap: balance;
+}
+
+@utility type-h2 {
+  font-size: clamp(2.6rem, 1.35rem + 4.1vw, 5.75rem);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  font-stretch: 88%;
+  text-wrap: balance;
+}
+
+@utility type-h3 {
+  font-size: clamp(1.75rem, 1.2rem + 1.7vw, 2.9rem);
+  line-height: 1.02;
+  letter-spacing: -0.032em;
+  font-weight: 500;
+  font-stretch: 90%;
+}
+
+@utility type-lead {
+  font-size: clamp(1.2rem, 1.02rem + 0.55vw, 1.6rem);
+  line-height: 1.38;
+  letter-spacing: -0.014em;
+  font-weight: 400;
+  text-wrap: pretty;
+}
+
+@utility type-body {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  letter-spacing: -0.003em;
+  text-wrap: pretty;
+}
+
+@utility type-small {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+/* ------------------------------------------------------------------
+   Photography
+   One shared grade keeps stock images close to the mineral palette:
+   slightly desaturated, a touch of contrast, never tinted.
+------------------------------------------------------------------- */
+.photo-grade {
+  filter: saturate(0.78) contrast(1.03);
+}
+
+/* Line masks used by SplitText reveals */
+.line-mask {
+  overflow: clip;
+  overflow-clip-margin: 0.08em;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+/* ------------------------------------------------------------------
+   Pre-hydration motion state.
+   html.motion is added by an inline script only when the visitor
+   allows motion. A failsafe in the same script removes the class if
+   the app has not taken over within 2.5s, so content is never lost.
+------------------------------------------------------------------- */
+html.motion [data-intro] {
+  visibility: hidden;
+}
+
+/* ------------------------------------------------------------------
+   Header states (driven by data attributes, no re-renders)
+------------------------------------------------------------------- */
+.site-header {
+  color: var(--ink);
+  transition:
+    transform 0.7s var(--ease-brand),
+    color 0.45s var(--ease-brand);
+}
+.site-header[data-hidden="true"] {
+  transform: translate3d(0, -100%, 0);
+}
+.site-header .header-bar {
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  box-shadow: inset 0 -1px 0 var(--line);
+  opacity: 0;
+  transition:
+    opacity 0.45s var(--ease-brand),
+    background-color 0.45s var(--ease-brand),
+    box-shadow 0.45s var(--ease-brand);
+}
+.site-header[data-scrolled="true"] .header-bar {
+  opacity: 1;
+}
+.site-header[data-theme="dark"] {
+  color: var(--on-night);
+}
+.site-header[data-theme="dark"] .header-bar {
+  background: color-mix(in srgb, var(--night) 94%, transparent);
+  box-shadow: inset 0 -1px 0 var(--night-line);
+}
+.site-header[data-theme="dark"] .header-action {
+  color: var(--on-night);
+  box-shadow: inset 0 0 0 1px var(--night-line);
+}
+.site-header[data-theme="dark"] .header-action:hover {
+  box-shadow: inset 0 0 0 1px var(--on-night);
+}
+.site-header[data-menu="open"] {
+  color: var(--on-night);
+}
+.site-header[data-menu="open"] .header-bar {
+  opacity: 0;
+}
+
+/* Visually hidden, still announced */
+.sr-only-focusable:not(:focus):not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* SplitText line masks: keep descenders inside the clip */
+.hero-line,
+.split-line {
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+/* Scroll-revealed words mix from a resting tint to full ink */
+.reveal-word {
+  color: color-mix(in srgb, currentColor calc(var(--reveal, 1) * 100%), var(--reveal-rest, #d6d6d2));
+}
+
+/* Approach steps: the current step is fully lit, others recede */
+.approach-step > * {
+  transition: opacity 0.7s var(--ease-brand);
+}
+.approach-step[data-active="false"] > * {
+  opacity: 0.28;
+}
+
+/* ------------------------------------------------------------------
+   Form fields: a single drawn line, thickening on focus
+------------------------------------------------------------------- */
+.field-input {
+  --line-color: var(--line-strong);
+  --line-weight: 1px;
+  appearance: none;
+  outline: none;
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.6rem 0 0.75rem;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  /* The rule is painted as a background so it stays a single crisp line at any zoom. */
+  background: linear-gradient(var(--line-color), var(--line-color)) left bottom / 100% var(--line-weight) no-repeat;
+  transition: --line-color 0.4s var(--ease-brand);
+}
+.field-input:hover {
+  --line-color: var(--mist);
+}
+.field-input:focus {
+  --line-color: var(--ink);
+  --line-weight: 2px;
+}
+.field-input[aria-invalid="true"] {
+  --line-color: #a2321f;
+  --line-weight: 2px;
+}
+
+.toggle {
+  position: relative;
+  cursor: pointer;
+}
+.toggle > span {
+  display: inline-flex;
+  align-items: center;
+  height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 3px;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition:
+    background-color 0.35s var(--ease-brand),
+    color 0.35s var(--ease-brand),
+    box-shadow 0.35s var(--ease-brand);
+}
+.toggle:hover > span {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.toggle input:checked + span {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.toggle input:focus-visible + span {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------
+   Services page: sticky discipline index.
+   Sits under the header, slides up with it when the header hides, and
+   stays out of the way until the visitor reaches the services.
+------------------------------------------------------------------- */
+.service-nav-bar {
+  --shift: var(--header-h);
+  background: color-mix(in srgb, var(--paper) 95%, transparent);
+  transform: translate3d(0, var(--shift), 0);
+  transition:
+    transform 0.7s var(--ease-brand),
+    opacity 0.45s var(--ease-brand),
+    visibility 0.45s;
+}
+body:has(.site-header[data-hidden="true"]) .service-nav-bar {
+  --shift: 0px;
+}
+.service-nav-bar[data-visible="false"] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, calc(var(--shift) - 10px), 0);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Capability rules draw in from the left (motion only). */
+.cap-rule {
+  transform-origin: left center;
 }
